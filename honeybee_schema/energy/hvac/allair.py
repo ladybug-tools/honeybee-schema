@@ -102,6 +102,8 @@ class PSZEquipmentType(str, Enum):
     psz_dcw_ashp = 'PSZAC_DCW_ASHP'
     psz_dcw_dhw = 'PSZAC_DCW_DHW'
     psz_dcw_ac = 'PSZAC_DCW'
+    psz_chiller_boiler = 'PSZAC_Chiller_Boiler'
+    psz_chiller_ec = 'PSZAC_Chiller_ElectricCoil'
     psz_hp = 'PSZHP'
 
 
@@ -194,9 +196,9 @@ class PVAV(_AllAirBase):
 class PSZ(_AllAirBase):
     """Packaged Single-Zone (PSZ) HVAC system (aka. System 3 or 4).
 
-    Each room/zone receives its own air loop with its own single-speed direct expansion
-    (DX) cooling coil, which will condition the supply air to a value in between
-    12.8C (55F) and 50C (122F) depending on the heating/cooling needs of the room/zone.
+    Each zone receives a constant-volume air loop sized for sensible loads.
+    Chiller options use chilled water from an on-site plant, DCW options use
+    district chilled water, and other options use direct expansion cooling.
     As long as a Baseboard equipment_type is NOT selected, heating will be supplied
     by a heating coil in the air loop. Otherwise, heating is accomplished with
     baseboards and the air loop only supplies cooling and ventilation air.

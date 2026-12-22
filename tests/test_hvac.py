@@ -37,3 +37,10 @@ def test_window_ac_with_baseboard_template():
     file_path = os.path.join(target_folder, 'window_ac_with_baseboard_template.json')
     with open(file_path, 'r', encoding='utf-8') as f:
         WindowAC.model_validate_json(f.read())
+
+
+def test_psz_chiller():
+    from honeybee_schema.energy.hvac.allair import PSZ
+    for equipment in ('PSZAC_Chiller_Boiler', 'PSZAC_Chiller_ElectricCoil'):
+        system = PSZ(identifier='Example', equipment_type=equipment)
+        assert PSZ.model_validate_json(system.model_dump_json()).equipment_type == equipment

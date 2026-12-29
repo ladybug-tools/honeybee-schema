@@ -1,6 +1,6 @@
 """All-air HVAC systems, providing ventilation and meeting thermal demand with air."""
 from pydantic import Field
-from typing import Literal
+from typing import Literal, Union
 from enum import Enum
 
 from ._template import _TemplateSystem
@@ -53,6 +53,19 @@ class _AllAirBase(_TemplateSystem):
         description='Boolean to note whether demand controlled ventilation should be '
         'used on the system, which will vary the amount of ventilation air according '
         'to the occupancy schedule of the Rooms.'
+    )
+
+    vent_availability_schedule: Union[str, None] = Field(
+        None,
+        min_length=1,
+        max_length=100,
+        description='An optional On/Off discrete schedule to specify when dampers '
+        'for outdoor fresh air are closed and system fans are run only for '
+        'heating/cooling loads (not ventilation). Specifying a schedule that shuts '
+        'off ventilation during unoccupied hours (a value of 0 in the schedule) will '
+        'not only reduce heating and cooling load by preventing outdoor air from '
+        'flowing but will also reduce fan electric energy. If None, the system fans '
+        'and outdoor air system will be always on.'
     )
 
 
@@ -254,8 +267,21 @@ class PTAC(_TemplateSystem):
         'heat recovery is modeled using an ERV connected to the PTAC.'
     )
 
+    vent_availability_schedule: Union[str, None] = Field(
+        None,
+        min_length=1,
+        max_length=100,
+        description='An optional On/Off discrete schedule to specify when dampers '
+        'for outdoor fresh air are closed and system fans are run only for '
+        'heating/cooling loads (not ventilation). Specifying a schedule that shuts '
+        'off ventilation during unoccupied hours (a value of 0 in the schedule) will '
+        'not only reduce heating and cooling load by preventing outdoor air from '
+        'flowing but will also reduce fan electric energy. If None, the system fans '
+        'and outdoor air system will be always on.'
+    )
 
-class ForcedAirFurnace(_TemplateSystem):
+
+class ForcedAirFurnace(_AllAirBase):
     """Forced Air Furnace HVAC system (aka. System 9 or 10).
 
     Forced air furnaces are intended only for spaces only requiring heating and

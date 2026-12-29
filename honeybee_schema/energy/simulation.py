@@ -79,6 +79,38 @@ class SimulationControl(NoExtraBaseModel):
         'run periods.'
     )
 
+    loads_convergence_tolerance: float = Field(
+        0.04,
+        gt=0,
+        le=0.5,
+        description='An optional number greater than 0 and less than or equal to '
+        '0.5 for the fractional tolerance on zone loads that determines when the '
+        'warmup period has converged.'
+    )
+
+    temperature_convergence_tolerance: float = Field(
+        0.4,
+        gt=0,
+        le=0.5,
+        description='An optional number greater than 0 and less than or equal to '
+        '0.5 for the tolerance on zone temperatures in delta C that determines when '
+        'the warmup period has converged.'
+    )
+
+    maximum_warmup_days: int = Field(
+        25,
+        gt=0,
+        description='An optional positive integer for the maximum number of warmup '
+        'days that may be simulated before EnergyPlus gives up on convergence.'
+    )
+
+    minimum_warmup_days: int = Field(
+        1,
+        gt=0,
+        description='An optional positive integer for the minimum number of warmup '
+        'days that are always simulated before checking convergence.'
+    )
+
 
 class SolarDistribution(str, Enum):
     minimal_shadowing = 'MinimalShadowing'

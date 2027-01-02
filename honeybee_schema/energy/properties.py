@@ -25,7 +25,7 @@ from .internalmass import InternalMassAbridged
 from .schedule import ScheduleTypeLimit, ScheduleRulesetAbridged, \
     ScheduleFixedIntervalAbridged, ScheduleRuleset, ScheduleFixedInterval
 from .hvac.idealair import IdealAirSystemAbridged
-from .hvac.allair import VAV, PVAV, PSZ, PTAC, ForcedAirFurnace
+from .hvac.allair import VAV, PVAV, PSZ, SZCV, PTAC, ForcedAirFurnace
 from .hvac.doas import FCUwithDOASAbridged, WSHPwithDOASAbridged, VRFwithDOASAbridged, \
     RadiantwithDOASAbridged
 from .hvac.heatcool import FCU, WSHP, VRF, Baseboard, EvaporativeCooler, Residential, \
@@ -327,6 +327,7 @@ HVACType = Union[
     VAV,
     PVAV,
     PSZ,
+    SZCV,
     PTAC,
     ForcedAirFurnace,
     FCUwithDOASAbridged,

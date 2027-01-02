@@ -1,6 +1,6 @@
 """All-air HVAC systems, providing ventilation and meeting thermal demand with air."""
 from pydantic import Field
-from typing import Literal
+from typing import Literal, Union
 from enum import Enum
 
 from ._template import _TemplateSystem
@@ -55,6 +55,19 @@ class _AllAirBase(_TemplateSystem):
         'to the occupancy schedule of the Rooms.'
     )
 
+    vent_availability_schedule: Union[str, None] = Field(
+        None,
+        min_length=1,
+        max_length=100,
+        description='An optional On/Off discrete schedule to specify when dampers '
+        'for outdoor fresh air are closed and system fans are run only for '
+        'heating/cooling loads (not ventilation). Specifying a schedule that shuts '
+        'off ventilation during unoccupied hours (a value of 0 in the schedule) will '
+        'not only reduce heating and cooling load by preventing outdoor air from '
+        'flowing but will also reduce fan electric energy. If None, the system fans '
+        'and outdoor air system will be always on.'
+    )
+
 
 class VAVEquipmentType(str, Enum):
     vav_chill_gbr = 'VAV_Chiller_Boiler'
@@ -102,9 +115,12 @@ class PSZEquipmentType(str, Enum):
     psz_dcw_ashp = 'PSZAC_DCW_ASHP'
     psz_dcw_dhw = 'PSZAC_DCW_DHW'
     psz_dcw_ac = 'PSZAC_DCW'
-    psz_chiller_boiler = 'PSZAC_Chiller_Boiler'
-    psz_chiller_ec = 'PSZAC_Chiller_ElectricCoil'
     psz_hp = 'PSZHP'
+
+
+class SZCVEquipmentType(str, Enum):
+    boiler = 'SZCV_Boiler'
+    electric_coil = 'SZCV_ElectricCoil'
 
 
 class PTACEquipmentType(str, Enum):
@@ -196,9 +212,9 @@ class PVAV(_AllAirBase):
 class PSZ(_AllAirBase):
     """Packaged Single-Zone (PSZ) HVAC system (aka. System 3 or 4).
 
-    Each zone receives a constant-volume air loop sized for sensible loads.
-    Chiller options use chilled water from an on-site plant, DCW options use
-    district chilled water, and other options use direct expansion cooling.
+    Each room/zone receives its own air loop with its own single-speed direct expansion
+    (DX) cooling coil, which will condition the supply air to a value in between
+    12.8C (55F) and 50C (122F) depending on the heating/cooling needs of the room/zone.
     As long as a Baseboard equipment_type is NOT selected, heating will be supplied
     by a heating coil in the air loop. Otherwise, heating is accomplished with
     baseboards and the air loop only supplies cooling and ventilation air.
@@ -216,6 +232,17 @@ class PSZ(_AllAirBase):
         PSZEquipmentType.psz_e_base,
         description='Text for the specific type of system equipment from the '
         'PVAVEquipmentType enumeration.'
+    )
+
+
+class SZCV(_AllAirBase):
+    """Single-zone constant volume system with on-site chilled water cooling."""
+
+    type: Literal['SZCV'] = 'SZCV'
+
+    equipment_type: SZCVEquipmentType = Field(
+        SZCVEquipmentType.boiler,
+        description='Heating by hot water from a gas boiler or an electric coil.'
     )
 
 
@@ -256,8 +283,21 @@ class PTAC(_TemplateSystem):
         'heat recovery is modeled using an ERV connected to the PTAC.'
     )
 
+    vent_availability_schedule: Union[str, None] = Field(
+        None,
+        min_length=1,
+        max_length=100,
+        description='An optional On/Off discrete schedule to specify when dampers '
+        'for outdoor fresh air are closed and system fans are run only for '
+        'heating/cooling loads (not ventilation). Specifying a schedule that shuts '
+        'off ventilation during unoccupied hours (a value of 0 in the schedule) will '
+        'not only reduce heating and cooling load by preventing outdoor air from '
+        'flowing but will also reduce fan electric energy. If None, the system fans '
+        'and outdoor air system will be always on.'
+    )
 
-class ForcedAirFurnace(_TemplateSystem):
+
+class ForcedAirFurnace(_AllAirBase):
     """Forced Air Furnace HVAC system (aka. System 9 or 10).
 
     Forced air furnaces are intended only for spaces only requiring heating and

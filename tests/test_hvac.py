@@ -1,5 +1,8 @@
 from honeybee_schema.energy.hvac.idealair import IdealAirSystemAbridged
-from honeybee_schema.energy.hvac.allair import VAV
+from honeybee_schema.energy.hvac.allair import VAV, PSZ, SZCV
+from honeybee_schema.energy.properties import HVACType
+from pydantic import TypeAdapter, ValidationError
+import pytest
 from honeybee_schema.energy.hvac.doas import FCUwithDOASAbridged
 from honeybee_schema.energy.hvac.heatcool import WindowAC
 import os
@@ -37,3 +40,18 @@ def test_window_ac_with_baseboard_template():
     file_path = os.path.join(target_folder, 'window_ac_with_baseboard_template.json')
     with open(file_path, 'r', encoding='utf-8') as f:
         WindowAC.model_validate_json(f.read())
+
+
+@pytest.mark.parametrize('equipment', ['SZCV_Boiler', 'SZCV_ElectricCoil'])
+def test_szcv(equipment):
+    data = dict(type='SZCV', identifier='Hall', equipment_type=equipment,
+                vent_availability_schedule='Occupied')
+    system = TypeAdapter(HVACType).validate_python(data)
+    assert isinstance(system, SZCV)
+    assert system.equipment_type == equipment
+    assert system.vent_availability_schedule == 'Occupied'
+    assert SZCV(identifier='Default').equipment_type == 'SZCV_Boiler'
+    with pytest.raises(ValidationError):
+        PSZ(identifier='Packaged', equipment_type=equipment)
+    with pytest.raises(ValidationError):
+        SZCV(identifier='Invalid', equipment_type='PSZHP')

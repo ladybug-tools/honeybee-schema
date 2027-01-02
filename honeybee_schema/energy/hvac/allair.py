@@ -118,6 +118,11 @@ class PSZEquipmentType(str, Enum):
     psz_hp = 'PSZHP'
 
 
+class SZCVEquipmentType(str, Enum):
+    boiler = 'SZCV_Boiler'
+    electric_coil = 'SZCV_ElectricCoil'
+
+
 class PTACEquipmentType(str, Enum):
     ptac_e_base = 'PTAC_ElectricBaseboard'
     ptac_gb_base = 'PTAC_BoilerBaseboard'
@@ -227,6 +232,17 @@ class PSZ(_AllAirBase):
         PSZEquipmentType.psz_e_base,
         description='Text for the specific type of system equipment from the '
         'PVAVEquipmentType enumeration.'
+    )
+
+
+class SZCV(_AllAirBase):
+    """Single-zone constant volume system with on-site chilled water cooling."""
+
+    type: Literal['SZCV'] = 'SZCV'
+
+    equipment_type: SZCVEquipmentType = Field(
+        SZCVEquipmentType.boiler,
+        description='Heating by hot water from a gas boiler or an electric coil.'
     )
 
 
